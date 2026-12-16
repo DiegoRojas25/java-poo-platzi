@@ -2,6 +2,8 @@ package platzi.play;
 
 import platzi.play.contenido.Genero;
 import platzi.play.contenido.Pelicula;
+import platzi.play.contenido.ResumenContenido;
+import platzi.play.exception.PeliculaExistenteException;
 import platzi.play.plataforma.Plataforma;
 import platzi.play.plataforma.Usuario;
 import platzi.play.util.ScannerUtils;
@@ -46,11 +48,15 @@ public class Main {
                     int duracion = ScannerUtils.capturarNumero("Duracion del contenido");
                     double calificacion = ScannerUtils.capturarDecimal("Calificacion del contenido");
 
-                    plataforma.agregar(new Pelicula(nombre, duracion, genero, calificacion));
+                    try {
+                        plataforma.agregar(new Pelicula(nombre, duracion, genero, calificacion));
+                    }catch (PeliculaExistenteException e){
+                        System.out.println(e.getMessage());
+                    }
                 }
                 case MOSTRAR_TODO -> {
-                    List<String> titulos = plataforma.getTitulos();
-                    titulos.forEach(System.out::println);
+                    List<ResumenContenido> contenidosResumidos = plataforma.getResumenes();
+                    contenidosResumidos.forEach(resumen -> System.out.println(resumen.toString()));
                 }
                 case BUSCAR_POR_TITULO -> {
                     String nombreBuscado = ScannerUtils.capturarTexto("Nombre del contenido a buscar: ");
@@ -74,7 +80,7 @@ public class Main {
                     int cantidad = ScannerUtils.capturarNumero("Cantidad de resultados a mostrar: ");
                     List<Pelicula> contenidoPopulares = plataforma.getPopulares(cantidad);
                     contenidoPopulares.forEach(contenido -> System.out.println(contenido.obtenerFichaTecnica() + "\n"));
-                }
+                } 
                 case ELIMINAR -> {
                     String nombreEliminado = ScannerUtils.capturarTexto("Nombre del contenido a eliminar: ");
                     Pelicula pelicula = plataforma.buscaPorTitulo(nombreEliminado);
