@@ -31,10 +31,16 @@ public class Plataforma {
     public void reproducir(Pelicula contenido){
         int conteoActual = visualizaciones.getOrDefault(contenido,0);
         System.out.println(contenido.getTitulo() + " ha sido reproducido "+ conteoActual + " veces.");
+
+        this.contarVisualizacion(contenido);
         visualizaciones.put(contenido,conteoActual+1);
         contenido.reproducion();
     }
 
+    private void contarVisualizacion(Pelicula contenido){
+        int conteoActual = visualizaciones.getOrDefault(contenido, 0);
+        visualizaciones.put(contenido, conteoActual + 1);
+    }
     public List<String> getTitulos(){
         return contenido.stream()
                 .map(Pelicula::getTitulo)
