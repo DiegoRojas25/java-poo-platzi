@@ -1,16 +1,17 @@
 package platzi.play.plataforma;
 
 import platzi.play.contenido.Genero;
-import platzi.play.contenido.Pelicula;
+import platzi.play.contenido.Contenido;
 import platzi.play.contenido.ResumenContenido;
 import platzi.play.exception.PeliculaExistenteException;
+import platzi.play.util.FileUtils;
 
 import java.util.*;
 
 public class Plataforma {
     private String nombre;
-    private List<Pelicula> contenido;
-    private Map<Pelicula,Integer> visualizaciones;
+    private List<Contenido> contenido;
+    private Map<Contenido,Integer> visualizaciones;
 
     public Plataforma(String nombre){
     this.nombre=nombre;
@@ -18,17 +19,18 @@ public class Plataforma {
     this.visualizaciones=new HashMap<>();
     }
 
-    public void agregar(Pelicula elemento){
-        Pelicula contenido = this.buscaPorTitulo(elemento.getTitulo());
+    public void agregar(Contenido elemento){
+        Contenido contenido = this.buscaPorTitulo(elemento.getTitulo());
 
         if(contenido!=null){
             throw new PeliculaExistenteException(elemento.getTitulo());
         }
 
+        FileUtils.escribirContenido(elemento);
         this.contenido.add(elemento);
     }
 
-    public void reproducir(Pelicula contenido){
+    public void reproducir(Contenido contenido){
         int conteoActual = visualizaciones.getOrDefault(contenido,0);
         System.out.println(contenido.getTitulo() + " ha sido reproducido "+ conteoActual + " veces.");
 
@@ -37,13 +39,13 @@ public class Plataforma {
         contenido.reproducion();
     }
 
-    private void contarVisualizacion(Pelicula contenido){
+    private void contarVisualizacion(Contenido contenido){
         int conteoActual = visualizaciones.getOrDefault(contenido, 0);
         visualizaciones.put(contenido, conteoActual + 1);
     }
     public List<String> getTitulos(){
         return contenido.stream()
-                .map(Pelicula::getTitulo)
+                .map(Contenido::getTitulo)
                 .toList();
     }
 
@@ -53,11 +55,11 @@ public class Plataforma {
                 .toList();
     }
 
-    public void eliminar(Pelicula elemento){
+    public void eliminar(Contenido elemento){
         this.contenido.remove(elemento);
     }
 
-    public Pelicula buscaPorTitulo(String titulo){
+    public Contenido buscaPorTitulo(String titulo){
 
         return  contenido.stream()
                 .filter(contenido -> contenido.getTitulo()
@@ -66,22 +68,22 @@ public class Plataforma {
                         .orElse(null);
     }
 
-    public List<Pelicula> buscarPorGenero(Genero genero){
+    public List<Contenido> buscarPorGenero(Genero genero){
         return contenido.stream()
                 .filter(contenido -> contenido.getGenero().equals(genero))
                 .toList();
     }
 
-    public  List<Pelicula> getPopulares(int cantidad){
+    public  List<Contenido> getPopulares(int cantidad){
         return contenido.stream()
-                .sorted(Comparator.comparingDouble(Pelicula::getCalificacion).reversed())
+                .sorted(Comparator.comparingDouble(Contenido::getCalificacion).reversed())
                 .limit(cantidad)
                 .toList();
     }
 
     public int getDuracionTotal(){
         return contenido.stream()
-                .mapToInt(Pelicula::getDuracion)
+                .mapToInt(Contenido::getDuracion)
                 .sum();
     }
 
@@ -89,7 +91,7 @@ public class Plataforma {
         return nombre;
     }
 
-    public List<Pelicula> getContenido() {
+    public List<Contenido> getContenido() {
         return contenido;
     }
 }

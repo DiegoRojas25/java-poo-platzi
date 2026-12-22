@@ -1,21 +1,12 @@
 package platzi.play;
 
-import platzi.play.contenido.Genero;
-import platzi.play.contenido.Pelicula;
-import platzi.play.contenido.ResumenContenido;
+import platzi.play.contenido.*;
 import platzi.play.exception.PeliculaExistenteException;
 import platzi.play.plataforma.Plataforma;
-import platzi.play.plataforma.Usuario;
 import platzi.play.util.FileUtils;
 import platzi.play.util.ScannerUtils;
 
-import java.awt.event.PaintEvent;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Paths;
-import java.time.LocalDate;
 import java.util.List;
-import java.util.Locale;
 
 
 public class Main {
@@ -51,13 +42,22 @@ public class Main {
 
             switch (opcionElegida){
                 case  AGREGAR_CONTENIDO ->{
+                    int tipoContenido = ScannerUtils.capturarNumero("¿Qué tipo de contenido quieres agregar? \n 1. Película. \n 2. Documental.");
                     String nombre = ScannerUtils.capturarTexto("Nombre del contenido");
                     Genero genero = ScannerUtils.capturarGenero("Genero del contenido:");
                     int duracion = ScannerUtils.capturarNumero("Duracion del contenido");
                     double calificacion = ScannerUtils.capturarDecimal("Calificacion del contenido");
 
+
+
                     try {
-                        plataforma.agregar(new Pelicula(nombre, duracion, genero, calificacion));
+                        if(tipoContenido == 1){
+                            plataforma.agregar(new Pelicula(nombre, duracion, genero, calificacion));
+                        }else {
+                            String narrador = ScannerUtils.capturarTexto("Narrador del documental:");
+                            plataforma.agregar(new Documental(nombre, duracion, genero, calificacion, narrador));
+                        }
+
                     }catch (PeliculaExistenteException e){
                         System.out.println(e.getMessage());
                     }
@@ -68,10 +68,10 @@ public class Main {
                 }
                 case BUSCAR_POR_TITULO -> {
                     String nombreBuscado = ScannerUtils.capturarTexto("Nombre del contenido a buscar: ");
-                    Pelicula pelicula = plataforma.buscaPorTitulo(nombreBuscado);
+                    Contenido contenido = plataforma.buscaPorTitulo(nombreBuscado);
 
-                    if (pelicula != null) {
-                        System.out.println(pelicula.obtenerFichaTecnica());
+                    if (contenido != null) {
+                        System.out.println(contenido.obtenerFichaTecnica());
                     }
                     else {
                         System.out.println(nombreBuscado + " no existe dentro de "+ plataforma.getNombre());
@@ -80,18 +80,18 @@ public class Main {
                 case  BUSCAR_GENERO -> {
                     Genero generoBuscado = ScannerUtils.capturarGenero("Genero del contenido a buscar: ");
 
-                    List<Pelicula> contenidoPorGenero = plataforma.buscarPorGenero(generoBuscado);
+                    List<Contenido> contenidoPorGenero = plataforma.buscarPorGenero(generoBuscado);
                     System.out.println(contenidoPorGenero.size() + " entontrados para el genero " + generoBuscado + "\n");
                     contenidoPorGenero.forEach(contenido -> System.out.println(contenido.obtenerFichaTecnica() + "\n"));
                 }
                 case BUSCAR_POPULARES -> {
                     int cantidad = ScannerUtils.capturarNumero("Cantidad de resultados a mostrar: ");
-                    List<Pelicula> contenidoPopulares = plataforma.getPopulares(cantidad);
+                    List<Contenido> contenidoPopulares = plataforma.getPopulares(cantidad);
                     contenidoPopulares.forEach(contenido -> System.out.println(contenido.obtenerFichaTecnica() + "\n"));
                 }
                 case REPRODUCIR -> {
                     String nombre =  ScannerUtils.capturarTexto("Nombre del contenido a reproducir: ");
-                    Pelicula contenido =  plataforma.buscaPorTitulo(nombre);
+                    Contenido contenido =  plataforma.buscaPorTitulo(nombre);
 
                     if (contenido != null) {
                         plataforma.reproducir(contenido);
@@ -101,10 +101,10 @@ public class Main {
                 }
                 case ELIMINAR -> {
                     String nombreEliminado = ScannerUtils.capturarTexto("Nombre del contenido a eliminar: ");
-                    Pelicula pelicula = plataforma.buscaPorTitulo(nombreEliminado);
+                    Contenido contenido = plataforma.buscaPorTitulo(nombreEliminado);
 
-                    if (pelicula != null) {
-                        plataforma.eliminar(pelicula);
+                    if (contenido != null) {
+                        plataforma.eliminar(contenido);
                         System.out.println("Se ha eliminado "+nombreEliminado+" del contenido.");
                     }
                     else {
